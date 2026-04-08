@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="nl" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <title>LEO Barbershop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* CSS الأساسي */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+      color: #222;
+      overflow-x: hidden;
+      width: 100%;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    /* خلفية الأسد */
+    .page-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: url("bg-lion.png");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: min(900px, 100vmin);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      animation: bgPulse 15s ease-in-out infinite;
+    }
+
+    @keyframes bgPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.35; }
+    }
+
+    @media (max-width: 600px) {
+      .page-bg {
+        background-position: center 140px;
+        background-size: 80vmin;
+        opacity: 0.10;
+      }
+    }
+
+    .page-content {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.97);
+      border-bottom: 1px solid rgba(199, 154, 50, 0.2);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+      transition: all 0.3s ease;
+      width: 100%;
+      left: 0;
+      right: 0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .nav-container {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 100%;
+    }
+
+    nav.scrolled .nav-container {
+      padding: 8px 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      z-index: 102;
+    }
+
+    .brand:hover {
+      transform: scale(1.05);
+    }
+
+    .brand img {
+      height: 50px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+      transition: all 0.3s ease;
+    }
+
+    .brand:hover img {
+      filter: drop-shadow(0 4px 8px rgba(199, 154, 50, 0.3));
+    }
+
+    /* زر الهامبرغر - إصلاحات للآيفون */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(199, 154, 50, 0.1);
+      cursor: pointer;
+      padding: 8px;
+      z-index: 102;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+    }
+
+    .hamburger::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    .hamburger:hover::before {
+      left: 100%;
+    }
+
+    .hamburger:active {
+      transform: scale(0.95);
+    }
+
+    .hamburger span {
+      height: 3px;
+      border-radius: 3px;
+      background: #c79a32;
+      width: 24px;
+      transition: all 0.3s ease;
+      display: block;
+    }
+
+    nav.open .hamburger {
+      background: rgba(199, 154, 50, 0.2);
+    }
+
+    nav.open .hamburger span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+    nav.open .hamburger span:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+    nav.open .hamburger span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    /* قائمة التنقل */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #444;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      padding: 6px 12px;
+      border-radius: 6px;
+      position: relative;
+      display: block;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    nav ul li a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(199, 154, 50, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    nav ul li a:hover::before {
+      left: 100%;
+    }
+
+    nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: #c79a32;
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    nav ul li a:hover {
+      color: #c79a32;
+      background: rgba(199, 154, 50, 0.08);
+    }
+
+    nav ul li a:hover::after {
+      width: 80%;
+    }
+
+    /* زر الترجمة مع إيموجي الأعلام */
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+      background: rgba(199, 154, 50, 0.1);
+      padding: 4px;
+      border-radius: 8px;
+      margin-right: auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lang-switch::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .lang-switch:hover::before {
+      left: 100%;
+    }
+
+    .lang-switch button {
+      background: transparent;
+      border: none;
+      color: #666;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .lang-switch button.active-lang {
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(199, 154, 50, 0.3);
+    }
+
+    .lang-switch button:hover:not(.active-lang) {
+      background: rgba(199, 154, 50, 0.2);
+      color: #c79a32;
+    }
+
+    .flag-emoji {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* HERO */
+    header.hero {
+      padding: 80px 20px 60px;
+      text-align: center;
+      scroll-margin-top: 80px;
+      background: transparent;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(199, 154, 50, 0.1) 0%, transparent 70%);
+      z-index: -1;
+      animation: heroGlow 8s ease-in-out infinite;
+    }
+
+    @keyframes heroGlow {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.05); }
+    }
+
+    header.hero h1 {
+      font-size: 52px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 50%, #c79a32 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 900;
+      letter-spacing: 2px;
+      animation: fadeInDown 0.8s ease, textShine 3s ease-in-out infinite;
+      text-shadow: 0 4px 20px rgba(199, 154, 50, 0.2);
+      position: relative;
+    }
+
+    @keyframes textShine {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    header.hero p {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 30px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+      animation: fadeInUp 0.8s ease 0.2s backwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cta-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.8s ease 0.4s backwards;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(199, 154, 50, 0.4);
+      animation: btnPulse 2s infinite;
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 6px 20px rgba(199, 154, 50, 0.4); }
+      50% { box-shadow: 0 6px 25px rgba(199, 154, 50, 0.6); }
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(199, 154, 50, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      border: 2px solid #c79a32;
+      color: #c79a32;
+      background: rgba(255,255,255,0.9);
+    }
+
+    .btn-outline:hover {
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 100%);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 50px 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+      scroll-margin-top: 80px;
+      width: 100%;
+      box-sizing: border-box;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    section h2 {
+      font-size: 32px;
+      margin-bottom: 24px;
+      border-left: 5px solid #c79a32;
+      padding-left: 16px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      overflow: hidden;
+    }
+
+    section h2::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+      transition: left 0.5s;
+    }
+
+    section h2:hover::before {
+      left: 100%;
+    }
+
+    section h2::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 16px;
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, #c79a32 0%, transparent 100%);
+    }
+
+    section p {
+      margin-bottom: 12px;
+      color: #555;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    ul.clean-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 20px;
+    }
+
+    ul.clean-list li {
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(199, 154, 50, 0.2);
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    ul.clean-list li::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(199, 154, 50, 0.05), transparent);
+      transition: left 0.5s;
+    }
+
+    ul.clean-list li:hover::before {
+      left: 100%;
+    }
+
+    ul.clean-list li:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(199, 154, 50, 0.2);
+      border-color: rgba(199, 154, 50, 0.4);
+    }
+
+    ul.clean-list li strong {
+      font-weight: 700;
+      color: #222;
+      font-size: 18px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    ul.clean-list li em {
+      font-style: normal;
+      font-weight: 800;
+      color: #c79a32;
+      font-size: 20px;
+    }
+
+    /* Walk-in notice */
+    .walk-in-notice {
+      background: rgba(37, 211, 102, 0.1);
+      border: 2px solid rgba(37, 211, 102, 0.3);
+      border-radius: 16px;
+      padding: 25px;
+      margin: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.2);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .walk-in-notice::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .walk-in-notice:hover::before {
+      left: 100%;
+    }
+
+    .walk-in-notice:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.3);
+    }
+
+    .walk-in-notice h3 {
+      color: #25d366;
+      font-size: 22px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .walk-in-notice p {
+      color: #555;
+      font-size: 16px;
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+
+    .walk-in-notice strong {
+      color: #25d366;
+      font-weight: 700;
+    }
+
+    /* WhatsApp box */
+    .whatsapp-box {
+      margin-top: 20px;
+      padding: 0;
+    }
+
+    .whatsapp-box a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 12px 24px;
+      border-radius: 50px;
+      background: transparent;
+      border: 2px solid #25d366;
+      color: #25d366;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.2);
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .whatsapp-box a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .whatsapp-box a:hover::before {
+      left: 100%;
+    }
+
+    .whatsapp-box a::after {
+      content: '💬';
+      font-size: 20px;
+    }
+
+    .whatsapp-box a:hover {
+      background: #25d366;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+    }
+
+    /* ONLINE BOOKING FORM */
+    .booking-form-container {
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 40px;
+      border: 2px solid rgba(199, 154, 50, 0.2);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      margin-top: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .booking-form-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(199, 154, 50, 0.05), transparent);
+      transition: left 0.5s;
+    }
+
+    .booking-form-container:hover::before {
+      left: 100%;
+    }
+
+    .booking-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      background: white;
+      font-family: inherit;
+      -webkit-appearance: none;
+      border-radius: 10px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #c79a32;
+      box-shadow: 0 0 0 3px rgba(199, 154, 50, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .form-submit {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .booking-success {
+      background: linear-gradient(135deg, #25d366, #128C7E);
+      color: white;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      margin-top: 20px;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .booking-success h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    /* GOOGLE REVIEWS SECTION */
+    .google-reviews {
+      text-align: center;
+      margin: 40px 0;
+    }
+
+    .google-rating {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .rating-stars {
+      color: #c79a32;
+      font-size: 24px;
+      letter-spacing: 2px;
+      animation: starTwinkle 2s infinite;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .rating-number {
+      font-size: 28px;
+      font-weight: 800;
+      color: #c79a32;
+    }
+
+    .rating-count {
+      color: #666;
+      font-size: 16px;
+    }
+
+    .google-review-btn {
+      background: #4285F4;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .google-review-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .google-review-btn:hover::before {
+      left: 100%;
+    }
+
+    .google-review-btn:hover {
+      background: #3367D6;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(66, 133, 244, 0.4);
+    }
+
+    /* IMPROVED BUSINESS HOURS */
+    .business-hours {
+      background: rgba(255,255,255,0.9);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 20px 0;
+      border: 1px solid rgba(199, 154, 50, 0.2);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .business-hours::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(199, 154, 50, 0.05), transparent);
+      transition: left 0.5s;
+    }
+
+    .business-hours:hover::before {
+      left: 100%;
+    }
+
+    .hours-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .day-slot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
+
+    .day-slot:hover {
+      transform: translateX(5px);
+      background: rgba(199, 154, 50, 0.05);
+      border-radius: 8px;
+    }
+
+    .day-slot:last-child {
+      border-bottom: none;
+    }
+
+    .day-name {
+      font-weight: 600;
+      color: #555;
+      min-width: 120px;
+    }
+
+    .day-hours {
+      color: #c79a32;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .closed {
+      color: #ff6b6b;
+    }
+
+    .current-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .status-open {
+      background: rgba(37, 211, 102, 0.1);
+      color: #25d366;
+      border: 1px solid rgba(37, 211, 102, 0.2);
+    }
+
+    .status-closed {
+      background: rgba(255, 107, 107, 0.1);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 107, 107, 0.2);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .status-open .status-dot {
+      background: #25d366;
+    }
+
+    .status-closed .status-dot {
+      background: #ff6b6b;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* Social links */
+    .social-links {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .social-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: rgba(255,255,255,0.8);
+      border-radius: 12px;
+      font-weight: 700;
+      color: #c79a32;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(199, 154, 50, 0.2);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      width: fit-content;
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .social-links a::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(199, 154, 50, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .social-links a:hover::before {
+      left: 100%;
+    }
+
+    .social-links a:hover {
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 100%);
+      color: #fff;
+      transform: translateX(8px);
+      box-shadow: 0 4px 20px rgba(199, 154, 50, 0.3);
+    }
+
+    /* Map - إصلاحات للآيفون */
+    .map-container {
+      margin-top: 24px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(199, 154, 50, 0.2);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      min-height: 400px;
+      background: #f8f8f8;
+    }
+
+    .map-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 400px;
+      border: 0;
+      display: block;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Fallback للخريطة إذا لم تعمل */
+    .map-fallback {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+      color: #666;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .map-fallback.hidden {
+      display: none;
+    }
+
+    .map-fallback h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #c79a32;
+    }
+
+    .map-fallback p {
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* Contact info */
+    .contact-info {
+      background: rgba(255,255,255,0.9);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(199, 154, 50, 0.2);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-info::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(199, 154, 50, 0.05), transparent);
+      transition: left 0.5s;
+    }
+
+    .contact-info:hover::before {
+      left: 100%;
+    }
+
+    .contact-info p {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      flex-wrap: wrap;
+      transition: all 0.3s ease;
+    }
+
+    .contact-info p:hover {
+      transform: translateX(5px);
+    }
+
+    .contact-info p:last-child {
+      border-bottom: none;
+    }
+
+    .contact-info strong {
+      color: #c79a32;
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+
+    /* GALLERY SECTION - IMPROVED */
+    .gallery-container {
+      position: relative;
+      margin-top: 30px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .gallery-scroll {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      cursor: grab;
+      width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .gallery-scroll:active {
+      cursor: grabbing;
+    }
+
+    .gallery-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gallery-item {
+      flex: 0 0 auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      position: relative;
+      cursor: pointer;
+      animation: galleryItemFloat 6s ease-in-out infinite;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+      z-index: 2;
+    }
+
+    .gallery-item:hover::before {
+      left: 100%;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 0 15px 35px rgba(199, 154, 50, 0.5);
+      z-index: 10;
+      animation-play-state: paused;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.1);
+    }
+
+    @keyframes galleryItemFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .gallery-item:nth-child(2n) {
+      animation-delay: 0.5s;
+    }
+
+    .gallery-item:nth-child(3n) {
+      animation-delay: 1s;
+    }
+
+    .gallery-item:nth-child(4n) {
+      animation-delay: 1.5s;
+    }
+
+    /* Gallery Navigation Buttons */
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      border-radius: 50%;
+      color: #c79a32;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 20;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gallery-nav:hover {
+      background: #c79a32;
+      color: white;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .gallery-prev {
+      left: 10px;
+    }
+
+    .gallery-next {
+      right: 10px;
+    }
+
+    /* Gallery Indicators */
+    .gallery-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .gallery-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ddd;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .gallery-indicator.active {
+      background: #c79a32;
+      transform: scale(1.3);
+      animation: indicatorPulse 1.5s infinite;
+    }
+
+    @keyframes indicatorPulse {
+      0%, 100% { transform: scale(1.3); }
+      50% { transform: scale(1.5); }
+    }
+
+    .gallery-indicator:hover {
+      background: #c79a32;
+      transform: scale(1.2);
+    }
+
+    /* VIP OFFER ONLY */
+    .vip-offer {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .offer-card {
+      background: linear-gradient(135deg, #c79a32, #d4a950);
+      border-radius: 20px;
+      padding: 30px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(199, 154, 50, 0.4);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      max-width: 400px;
+      width: 100%;
+      animation: offerCardGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes offerCardGlow {
+      0%, 100% { box-shadow: 0 8px 25px rgba(199, 154, 50, 0.4); }
+      50% { box-shadow: 0 8px 35px rgba(199, 154, 50, 0.7); }
+    }
+
+    .offer-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .offer-card:hover::before {
+      left: 100%;
+    }
+
+    .offer-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(199, 154, 50, 0.6);
+    }
+
+    .offer-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #ff6b6b;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      animation: badgePulse 2s infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .offer-card h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    .offer-card .price {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 15px 0;
+      animation: pricePulse 3s infinite;
+    }
+
+    @keyframes pricePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .offer-card .original-price {
+      text-decoration: line-through;
+      opacity: 0.8;
+      font-size: 18px;
+      margin-left: 10px;
+    }
+
+    .offer-features {
+      list-style: none;
+      margin: 20px 0;
+      flex-grow: 1;
+    }
+
+    .offer-features li {
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .offer-features li:hover {
+      transform: translateX(5px);
+    }
+
+    .offer-features li::before {
+      content: '✓';
+      font-weight: bold;
+    }
+
+    .offer-card .btn {
+      background: white;
+      color: #c79a32;
+      width: 100%;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    .offer-card .btn:hover {
+      background: rgba(255,255,255,0.9);
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      color: #888;
+      font-size: 14px;
+      border-top: 2px solid rgba(199, 154, 50, 0.2);
+      margin-top: 50px;
+      background: rgba(255,255,255,0.9);
+      width: 100%;
+    }
+
+    /* Scroll to top button */
+    .scroll-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #c79a32 0%, #d4a950 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 20px rgba(199, 154, 50, 0.4);
+      transition: all 0.3s ease;
+      z-index: 99;
+      animation: scrollTopPulse 2s infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes scrollTopPulse {
+      0%, 100% { box-shadow: 0 4px 20px rgba(199, 154, 50, 0.4); }
+      50% { box-shadow: 0 4px 25px rgba(199, 154, 50, 0.7); }
+    }
+
+    .scroll-top.visible {
+      display: flex;
+    }
+
+    .scroll-top:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 25px rgba(199, 154, 50, 0.5);
+    }
+
+    /* Floating elements for extra luxury */
+    .floating-elements {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .floating-element {
+      position: absolute;
+      background: rgba(199, 154, 50, 0.1);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+
+    .floating-element:nth-child(1) {
+      width: 80px;
+      height: 80px;
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+      width: 120px;
+      height: 120px;
+      top: 70%;
+      left: 80%;
+      animation-delay: 2s;
+    }
+
+    .floating-element:nth-child(3) {
+      width: 60px;
+      height: 60px;
+      top: 50%;
+      left: 5%;
+      animation-delay: 4s;
+    }
+
+    .floating-element:nth-child(4) {
+      width: 100px;
+      height: 100px;
+      top: 20%;
+      left: 85%;
+      animation-delay: 6s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-20px) rotate(180deg);
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(0) rotate(360deg);
+        opacity: 0.7;
+      }
+    }
+
+    /* تحسينات الهاتف المحمول */
+    @media (max-width: 900px) {
+      .hamburger {
+        display: flex;
+      }
+
+      .nav-right {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 85%;
+        max-width: 320px;
+        height: 100vh;
+        background: rgba(255,255,255,0.98);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 80px 0 20px;
+        border-left: 1px solid rgba(199,154,50,0.25);
+        box-shadow: -5px 0 30px rgba(0,0,0,0.15);
+        transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-y: auto;
+        z-index: 101;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      nav.open .nav-right {
+        right: 0;
+      }
+
+      nav::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0);
+        pointer-events: none;
+        transition: all 0.4s ease;
+        z-index: 100;
+      }
+
+      nav.open::before {
+        background: rgba(0,0,0,0.5);
+        pointer-events: all;
+      }
+
+      nav ul {
+        width: 100%;
+        flex-direction: column;
+        gap: 0;
+        padding: 0;
+      }
+
+      nav ul li {
+        border-bottom: 1px solid rgba(199, 154, 50, 0.1);
+      }
+
+      nav ul li a {
+        padding: 16px 24px;
+        width: 100%;
+        border-radius: 0;
+        font-size: 16px;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      nav ul li a::after {
+        display: none;
+      }
+
+      nav ul li a:hover {
+        background: rgba(199, 154, 50, 0.1);
+        padding-left: 32px;
+      }
+
+      /* زر الترجمة أسفل القائمة في الهاتف */
+      .lang-switch {
+        width: auto;
+        margin: 20px 24px 0;
+        justify-content: center;
+        padding: 6px;
+        order: 2;
+      }
+
+      .lang-switch button {
+        padding: 10px 20px;
+        font-size: 14px;
+        flex: 1;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      header.hero {
+        padding: 60px 20px 40px;
+      }
+
+      header.hero h1 {
+        font-size: 36px;
+        letter-spacing: 1px;
+      }
+
+      header.hero p {
+        font-size: 16px;
+        padding: 0 10px;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+        width: 100%;
+        padding: 0 10px;
+        gap: 12px;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 16px 24px;
+      }
+
+      section {
+        padding: 40px 20px;
+      }
+
+      section h2 {
+        font-size: 26px;
+        margin-bottom: 20px;
+      }
+
+      section p {
+        font-size: 15px;
+      }
+
+      .walk-in-notice {
+        padding: 20px;
+        margin: 20px 0;
+      }
+
+      .walk-in-notice h3 {
+        font-size: 20px;
+      }
+
+      .booking-form-container {
+        padding: 25px;
+      }
+
+      .booking-form {
+        grid-template-columns: 1fr;
+      }
+
+      .hours-container {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .day-slot {
+        padding: 10px 12px;
+      }
+
+      .day-name {
+        min-width: 100px;
+      }
+
+      .google-rating {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .gallery-item {
+        width: 220px;
+        height: 220px;
+      }
+
+      .gallery-scroll {
+        padding: 15px 20px;
+        gap: 15px;
+      }
+
+      .gallery-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+      }
+
+      .offer-card {
+        padding: 25px;
+      }
+
+      .contact-info strong {
+        min-width: 100%;
+        margin-bottom: 4px;
+      }
+
+      .contact-info p {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .map-container iframe {
+        height: 300px;
+      }
+
+      .social-links a {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .scroll-top {
+        width: 45px;
+        height: 45px;
+        bottom: 20px;
+        right: 20px;
+        font-size: 20px;
+      }
+
+      .whatsapp-box a {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .floating-elements {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .gallery-scroll {
+        padding: 10px 20px;
+        gap: 12px;
+      }
+
+      .gallery-item {
+        width: 180px;
+        height: 180px;
+      }
+
+      .gallery-nav {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+      }
+
+      .hours-container {
+        gap: 2px;
+      }
+
+      .day-slot {
+        padding: 8px 10px;
+      }
+
+      .day-name {
+        min-width: 90px;
+        font-size: 14px;
+      }
+
+      .day-hours {
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .gallery-item {
+        width: 160px;
+        height: 160px;
+      }
+
+      .day-slot {
+        padding: 6px 8px;
+      }
+
+      .day-name {
+        min-width: 80px;
+        font-size: 13px;
+      }
+
+      .day-hours {
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .brand img {
+        height: 40px;
+      }
+
+      header.hero h1 {
+        font-size: 28px;
+      }
+
+      header.hero p {
+        font-size: 14px;
+      }
+
+      section h2 {
+        font-size: 22px;
+      }
+
+      .btn {
+        font-size: 14px;
+        padding: 14px 20px;
+      }
+
+      .nav-right {
+        width: 90%;
+      }
+
+      .lang-switch {
+        margin: 20px 20px 0;
+      }
+
+      .lang-switch button {
+        padding: 8px 16px;
+        font-size: 13px;
+      }
+
+      .gallery-item {
+        width: 140px;
+        height: 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-bg"></div>
+  
+  <!-- Floating elements for extra luxury -->
+  <div class="floating-elements">
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+  </div>
+
+  <div class="page-content">
+    <!-- NAV -->
+    <nav id="mainNav">
+      <div class="nav-container">
+        <div class="brand" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+          <img src="logo.png" alt="LEO Barbershop logo">
+        </div>
+
+        <button class="hamburger" type="button" onclick="toggleNav()" aria-label="Toggle navigation">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div class="nav-right">
+          <ul>
+            <li><a id="nav-home" href="#home" onclick="closeMenuOnMobile()">Home</a></li>
+            <li><a id="nav-about" href="#about" onclick="closeMenuOnMobile()">Over ons</a></li>
+            <li><a id="nav-services-prices" href="#services-prices" onclick="closeMenuOnMobile()">Diensten & Prijzen</a></li>
+            <li><a id="nav-gallery" href="#gallery" onclick="closeMenuOnMobile()">Galerij</a></li>
+            <li><a id="nav-vip-offer" href="#vip-offer" onclick="closeMenuOnMobile()">VIP Aanbieding</a></li>
+            <li><a id="nav-booking" href="#booking" onclick="closeMenuOnMobile()">Afspraak</a></li>
+            <li><a id="nav-google-reviews" href="#google-reviews" onclick="closeMenuOnMobile()">Reviews</a></li>
+            <li><a id="nav-contact" href="#contact" onclick="closeMenuOnMobile()">Contact</a></li>
+            <li><a id="nav-follow" href="#socials" onclick="closeMenuOnMobile()">Volg ons</a></li>
+          </ul>
+          
+          <!-- زر الترجمة مع إيموجي الأعلام -->
+          <div class="lang-switch">
+            <button type="button" data-lang="nl" class="active-lang" onclick="setLanguage('nl')">
+              <span class="flag-emoji">🇳🇱</span> NL
+            </button>
+            <button type="button" data-lang="en" onclick="setLanguage('en')">
+              <span class="flag-emoji">🇬🇧</span> EN
+            </button>
+            <button type="button" data-lang="ar" onclick="setLanguage('ar')">
+              <span class="flag-emoji">🇸🇦</span> AR
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header id="home" class="hero">
+      <h1 id="hero-title">LEO Barbershop</h1>
+      <p id="hero-text">Moderne en klassieke herenkapsels in een professionele en ontspannen sfeer.</p>
+      <div class="cta-buttons">
+        <a id="hero-btn-whatsapp" href="#booking" class="btn btn-primary">
+          Online Afspraak Maken
+        </a>
+        <a id="hero-btn-online" href="https://wa.me/31638071616" class="btn btn-outline" target="_blank">
+          Direct WhatsApp
+        </a>
+      </div>
+    </header>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <h2 id="about-title">Over ons</h2>
+      <p id="about-text">
+        Bij <strong>LEO Barbershop</strong> draait alles om detail, stijl en comfort. 
+        We combineren klassieke barbiertechnieken met moderne trends om jouw perfecte look te creëren.
+      </p>
+    </section>
+
+    <!-- SERVICES & PRICES - COMBINED -->
+    <section id="services-prices">
+      <h2 id="services-prices-title">Diensten & Prijzen</h2>
+      <ul class="clean-list">
+        <li>
+          <strong id="svc1-title">Normaal kapsel</strong><br>
+          <span id="svc1-text">Standaard herenkapsel.</span>
+          <em>€20</em>
+        </li>
+        <li>
+          <strong id="svc2-title">Normaal kapsel met baard</strong><br>
+          <span id="svc2-text">Standaard kapsel inclusief baardverzorging.</span>
+          <em>€30</em>
+        </li>
+        <li>
+          <strong id="svc3-title">Skin Fade</strong><br>
+          <span id="svc3-text">Geleidelijke overgang naar de huid aan de zijkanten en achterkant.</span>
+          <em>€23</em>
+        </li>
+        <li>
+          <strong id="svc4-title">Skin Fade met baard</strong><br>
+          <span id="svc4-text">Skin fade inclusief baardtrim.</span>
+          <em>€35</em>
+        </li>
+        <li>
+          <strong id="svc5-title">Lang haar knippen</strong><br>
+          <span id="svc5-text">Knippen van lang haar.</span>
+          <em>€25</em>
+        </li>
+        <li>
+          <strong id="svc6-title">Baard model</strong><br>
+          <span id="svc6-text">Baard vormgeven en stylen.</span>
+          <em>€15</em>
+        </li>
+        <li>
+          <strong id="svc7-title">Baard lijn</strong><br>
+          <span id="svc7-text">Baardlijn bijwerken.</span>
+          <em>€5</em>
+        </li>
+        <li>
+          <strong id="svc8-title">Wenkbrauwen met mes</strong><br>
+          <span id="svc8-text">Wenkbrauwen vormgeven met mes.</span>
+          <em>€10</em>
+        </li>
+        <li>
+          <strong id="svc9-title">Baard + neus + oor</strong><br>
+          <span id="svc9-text">Baard, neus- en oorreiniging.</span>
+          <em>€6</em>
+        </li>
+        <li>
+          <strong id="svc10-title">Gezichtsmasker</strong><br>
+          <span id="svc10-text">Verzorgend gezichtsmasker.</span>
+          <em>€10</em>
+        </li>
+        <li>
+          <strong id="svc11-title">Haar wassen</strong><br>
+          <span id="svc11-text">Professionele haarwassing.</span>
+          <em>€3</em>
+        </li>
+      </ul>
+    </section>
+
+    <!-- GALLERY - IMPROVED WITH ACTUAL IMAGES -->
+    <section id="gallery">
+      <h2 id="gallery-title">Onze Galerij</h2>
+      <p id="gallery-text">Bekijk enkele van onze recente werken en transformaties.</p>
+      
+      <div class="gallery-container">
+        <button class="gallery-nav gallery-prev" onclick="scrollGallery(-1)">❮</button>
+        <button class="gallery-nav gallery-next" onclick="scrollGallery(1)">❯</button>
+        
+        <div class="gallery-scroll" id="galleryScroll">
+          <div class="gallery-item">
+            <img src="leo1.jpg" alt="LEO Barbershop werk 1" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo2.jpg" alt="LEO Barbershop werk 2" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo3.jpg" alt="LEO Barbershop werk 3" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo4.jpg" alt="LEO Barbershop werk 4" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo5.jpg" alt="LEO Barbershop werk 5" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo6.jpg" alt="LEO Barbershop werk 6" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo7.jpg" alt="LEO Barbershop werk 7" loading="lazy">
+          </div>
+          <div class="gallery-item">
+            <img src="leo8.jpg" alt="LEO Barbershop werk 8" loading="lazy">
+          </div>
+        </div>
+        
+        <div class="gallery-indicators" id="galleryIndicators">
+          <!-- Indicators will be generated by JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIP OFFER ONLY - UPDATED -->
+    <section id="vip-offer">
+      <h2 id="vip-offer-title">VIP Aanbieding</h2>
+      <p id="vip-offer-text">Speciale aanbieding voor onze gewaardeerde klanten. <strong>Geldig voor beperkte tijd!</strong></p>
+      
+      <div class="vip-offer">
+        <div class="offer-card">
+          <div class="offer-badge" id="vip-offer-badge">Limited Time</div>
+          <h3 id="vip-offer-title-card">VIP Premium Experience</h3>
+          <p id="vip-offer-text-card">Complete luxe verzorgingservaring</p>
+          <div class="price">
+            €50 <span class="original-price">€75</span>
+          </div>
+          <ul class="offer-features">
+            <li id="vip-offer-feature1">Premium knippen & styling</li>
+            <li id="vip-offer-feature2">Baard trimmen & vormgeven</li>
+            <li id="vip-offer-feature3">Luxe gezichtsmassage</li>
+            <li id="vip-offer-feature4">Verzorgend gezichtsmasker</li>
+            <li id="vip-offer-feature5">Verfrissend drankje tijdens behandeling</li>
+          </ul>
+          <a href="#booking" class="btn" id="vip-offer-btn">Krijg Aanbieding</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONLINE BOOKING - VIP ONLY -->
+    <section id="booking">
+      <h2 id="booking-title">Afspraak Maken - VIP Only</h2>
+      <p id="booking-text">Momenteel accepteren we alleen afspraken voor het VIP Premium Experience Pakket. Vul het formulier in en wij nemen contact met je op om de afspraak te bevestigen.</p>
+      
+      <!-- Walk-in Notice -->
+      <div class="walk-in-notice">
+        <h3 id="walk-in-title">🚶‍♂️ Walk-in Welkom!</h3>
+        <p id="walk-in-text"><strong id="walk-in-strong">U kunt altijd langskomen zonder afspraak!</strong> Alleen voor het VIP Premium Experience-pakket zijn reserveringen vereist. Voor alle andere diensten bent u van harte welkom tijdens onze openingstijden.</p>
+      </div>
+      
+      <div class="booking-form-container">
+        <form id="bookingForm" class="booking-form">
+          <div class="form-group">
+            <label for="name" id="name-label">Volledige Naam *</label>
+            <input type="text" id="name" name="name" required placeholder="Uw naam">
+          </div>
+          
+          <div class="form-group">
+            <label for="phone" id="phone-label">Telefoonnummer *</label>
+            <input type="tel" id="phone" name="phone" required placeholder="06 12345678">
+          </div>
+          
+          <div class="form-group">
+            <label for="service" id="service-label">Gewenste Dienst *</label>
+            <select id="service" name="service" required>
+              <option value="">Kies een dienst</option>
+              <option value="VIP Premium Experience - €50" id="service-option">VIP Premium Experience - €50</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="date" id="date-label">Gewenste Datum *</label>
+            <input type="date" id="date" name="date" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="time" id="time-label">Gewenste Tijd *</label>
+            <select id="time" name="time" required>
+              <option value="">Kies een tijd</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="12:00">12:00</option>
+              <option value="13:00">13:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="message" id="message-label">Opmerkingen (optioneel)</label>
+            <textarea id="message" name="message" rows="3" placeholder="Speciale wensen of opmerkingen..."></textarea>
+          </div>
+          
+          <div class="form-submit">
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+              📅 Afspraak Bevestigen
+            </button>
+          </div>
+        </form>
+        
+        <div id="bookingSuccess" class="booking-success">
+          <h3 id="success-title">✅ Afspraak Aangevraagd!</h3>
+          <p id="success-text1">We hebben uw aanvraag ontvangen en nemen zo spoedig mogelijk contact met u op voor bevestiging.</p>
+          <p id="success-text2">U wordt nu doorgestuurd naar WhatsApp...</p>
+        </div>
+      </div>
+      
+      <div class="whatsapp-box">
+        <p id="whatsapp-text">Of stuur direct een bericht via WhatsApp:</p>
+        <a href="https://wa.me/31638071616" target="_blank" id="whatsapp-link">💬 Direct WhatsApp Bericht</a>
+      </div>
+    </section>
+
+    <!-- GOOGLE REVIEWS SECTION - UPDATED -->
+    <section id="google-reviews">
+      <h2 id="reviews-title">Google Reviews</h2>
+      <p id="reviews-text">Zie wat onze klanten over ons zeggen op Google</p>
+      
+      <div class="google-reviews">
+        <div class="google-rating">
+          <div class="rating-stars">★★★★★</div>
+          <div class="rating-number">4.2</div>
+          <div class="rating-count" id="rating-count">op basis van 88 reviews</div>
+        </div>
+        
+        <a href="https://g.page/r/CY_wqyIG8XZUEBE/review" class="google-review-btn" target="_blank" id="review-btn">
+          <span>✍️</span>
+          Laat een review achter op Google
+        </a>
+        
+        <div style="margin-top: 30px;">
+          <a href="https://www.google.com/maps/place/LEO+Barbershop/@51.4383709,5.4755217,17z/data=!4m8!3m7!1s0x47c6d95758054bc1:0x5476f10622abf08f!8m2!3d51.4383709!4d5.4755217!9m1!1b1!16s%2Fg%2F11k6f6ywpm!17m2!4m1!1e3!18m1!1e1?entry=ttu&g_ep=EgoyMDI5MTExNy.0wIKXMDSoASAFQAw%3D%3D" 
+             target="_blank" 
+             class="btn btn-outline" id="all-reviews-btn">
+            📖 Alle reviews lezen op Google
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT + MAP -->
+    <section id="contact">
+      <h2 id="contact-title">Contact</h2>
+      
+      <!-- Improved Business Hours -->
+      <div class="business-hours">
+        <div id="currentStatus" class="current-status status-open">
+          <div class="status-dot"></div>
+          <span id="statusText">Nu open - Sluit om 19:00</span>
+        </div>
+        
+        <h3 style="margin-bottom: 15px; color: #c79a32;" id="hours-title">Openingstijden</h3>
+        <div class="hours-container">
+          <div class="day-slot">
+            <span class="day-name" id="day-monday">Maandag</span>
+            <span class="day-hours">10:00 - 19:00</span>
+          </div>
+          <div class="day-slot">
+            <span class="day-name" id="day-tuesday">Dinsdag</span>
+            <span class="day-hours">10:00 - 19:00</span>
+          </div>
+          <div class="day-slot">
+            <span class="day-name" id="day-wednesday">Woensdag</span>
+            <span class="day-hours">10:00 - 19:00</span>
+          </div>
+          <div class="day-slot">
+            <span class="day-name" id="day-thursday">Donderdag</span>
+            <span class="day-hours">10:00 - 19:00</span>
+          </div>
+          <div class="day-slot">
+            <span class="day-name" id="day-friday">Vrijdag</span>
+            <span class="day-hours">10:00 - 20:00</span>
+          </div>
+          <div class="day-slot">
+            <span class="day-name" id="day-saturday">Zaterdag</span>
+            <span class="day-hours">10:00 - 19:00</span>
+          </div>
+          <div class="day-slot">
+            <span class="day-name" id="day-sunday">Zondag</span>
+            <span class="day-hours closed" id="day-sunday-closed">Gesloten</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-info">
+        <p><strong id="contact-address-label">Adres:</strong> <span id="contact-address">Emmasingel 43, 5611 AZ Eindhoven</span></p>
+        <p><strong id="contact-phone-label">Telefoon / WhatsApp:</strong> <span id="contact-phone">+31 6 38071616</span></p>
+      </div>
+
+      <div class="map-container">
+        <iframe
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2483.680525316136!2d5.473346776996389!3d51.43837097180838!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c6d95758054bc1%3A0x5476f10622abf08f!2sEmmasingel%2043%2C%205611%20AZ%20Eindhoven%2C%20Netherlands!5e0!3m2!1sen!2s!4v1698765432107!5m2!1sen!2s">
+        </iframe>
+        <div class="map-fallback hidden">
+          <h3 id="map-fallback-title">📍 LEO Barbershop</h3>
+          <p id="map-fallback-address">Emmasingel 43, 5611 AZ Eindhoven</p>
+          <a href="https://maps.google.com/maps?q=Emmasingel+43,+5611+AZ+Eindhoven" target="_blank" class="btn btn-primary" style="margin-top: 15px;" id="map-fallback-btn">
+            فتح في خرائط جوجل
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIALS -->
+    <section id="socials">
+      <h2 id="socials-title">Volg ons</h2>
+      <div class="social-links">
+        <a id="tiktok-link" href="https://www.tiktok.com/@leobarbershop.nl" target="_blank">TikTok – Leobarbershop.nl</a>
+        <a id="insta-link" href="https://www.instagram.com/leobarbershop.nl/" target="_blank">Instagram – Leobarbershop.nl</a>
+      </div>
+    </section>
+
+    <footer id="footer-text">
+      © 2025 LEO Barbershop – Alle rechten voorbehouden.
+    </footer>
+  </div>
+
+  <!-- Scroll to top button -->
+  <button class="scroll-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Scroll to top">
+    ↑
+  </button>
+
+  <!-- JavaScript -->
+  <script>
+  // الترجمات المحدثة
+  const translations = {
+    nl: {
+      "nav-home": "Home",
+      "nav-about": "Over ons",
+      "nav-services-prices": "Diensten & Prijzen",
+      "nav-gallery": "Galerij",
+      "nav-vip-offer": "VIP Aanbieding",
+      "nav-booking": "Afspraak",
+      "nav-google-reviews": "Reviews",
+      "nav-contact": "Contact",
+      "nav-follow": "Volg ons",
+      "hero-title": "LEO Barbershop",
+      "hero-text": "Moderne en klassieke herenkapsels in een professionele en ontspannen sfeer.",
+      "hero-btn-whatsapp": "Online Afspraak Maken",
+      "hero-btn-online": "Direct WhatsApp",
+      "about-title": "Over ons",
+      "about-text": "Bij LEO Barbershop draait alles om detail, stijl en comfort. We combineren klassieke barbiertechnieken met moderne trends om jouw perfecte look te creëren.",
+      "services-prices-title": "Diensten & Prijzen",
+      "svc1-title": "Normaal kapsel",
+      "svc1-text": "Standaard herenkapsel.",
+      "svc2-title": "Normaal kapsel met baard",
+      "svc2-text": "Standaard kapsel inclusief baardverzorging.",
+      "svc3-title": "Skin Fade",
+      "svc3-text": "Geleidelijke overgang naar de huid aan de zijkanten en achterkant.",
+      "svc4-title": "Skin Fade met baard",
+      "svc4-text": "Skin fade inclusief baardtrim.",
+      "svc5-title": "Lang haar knippen",
+      "svc5-text": "Knippen van lang haar.",
+      "svc6-title": "Baard model",
+      "svc6-text": "Baard vormgeven en stylen.",
+      "svc7-title": "Baard lijn",
+      "svc7-text": "Baardlijn bijwerken.",
+      "svc8-title": "Wenkbrauwen met mes",
+      "svc8-text": "Wenkbrauwen vormgeven met mes.",
+      "svc9-title": "Baard + neus + oor",
+      "svc9-text": "Baard, neus- en oorreiniging.",
+      "svc10-title": "Gezichtsmasker",
+      "svc10-text": "Verzorgend gezichtsmasker.",
+      "svc11-title": "Haar wassen",
+      "svc11-text": "Professionele haarwassing.",
+      "gallery-title": "Onze Galerij",
+      "gallery-text": "Bekijk enkele van onze recente werken en transformaties.",
+      "vip-offer-title": "VIP Aanbieding",
+      "vip-offer-text": "Speciale aanbieding voor onze gewaardeerde klanten. <strong>Geldig voor beperkte tijd!</strong>",
+      "vip-offer-badge": "Limited Time",
+      "vip-offer-title-card": "VIP Premium Experience",
+      "vip-offer-text-card": "Complete luxe verzorgingservaring",
+      "vip-offer-feature1": "Premium knippen & styling",
+      "vip-offer-feature2": "Baard trimmen & vormgeven",
+      "vip-offer-feature3": "Luxe gezichtsmassage",
+      "vip-offer-feature4": "Verzorgend gezichtsmasker",
+      "vip-offer-feature5": "Verfrissend drankje tijdens behandeling",
+      "vip-offer-btn": "Krijg Aanbieding",
+      "booking-title": "Afspraak Maken - VIP Only",
+      "booking-text": "Momenteel accepteren we alleen afspraken voor het VIP Premium Experience Pakket. Vul het formulier in en wij nemen contact met je op om de afspraak te bevestigen.",
+      "walk-in-title": "🚶‍♂️ Walk-in Welkom!",
+      "walk-in-text": "<strong>U kunt altijd langskomen zonder afspraak!</strong> Alleen voor het VIP Premium Experience-pakket zijn reserveringen vereist. Voor alle andere diensten bent u van harte welkom tijdens onze openingstijden.",
+      "walk-in-strong": "U kunt altijd langskomen zonder afspraak!",
+      "name-label": "Volledige Naam *",
+      "phone-label": "Telefoonnummer *",
+      "service-label": "Gewenste Dienst *",
+      "service-option": "VIP Premium Experience - €50",
+      "date-label": "Gewenste Datum *",
+      "time-label": "Gewenste Tijd *",
+      "message-label": "Opmerkingen (optioneel)",
+      "submit-btn": "📅 Afspraak Bevestigen",
+      "success-title": "✅ Afspraak Aangevraagd!",
+      "success-text1": "We hebben uw aanvraag ontvangen en nemen zo spoedig mogelijk contact met u op voor bevestiging.",
+      "success-text2": "U wordt nu doorgestuurd naar WhatsApp...",
+      "whatsapp-text": "Of stuur direct een bericht via WhatsApp:",
+      "whatsapp-link": "💬 Direct WhatsApp Bericht",
+      "reviews-title": "Google Reviews",
+      "reviews-text": "Zie wat onze klanten over ons zeggen op Google",
+      "rating-count": "op basis van 88 reviews",
+      "review-btn": "✍️ Laat een review achter op Google",
+      "all-reviews-btn": "📖 Alle reviews lezen op Google",
+      "contact-title": "Contact",
+      "hours-title": "Openingstijden",
+      "day-monday": "Maandag",
+      "day-tuesday": "Dinsdag",
+      "day-wednesday": "Woensdag",
+      "day-thursday": "Donderdag",
+      "day-friday": "Vrijdag",
+      "day-saturday": "Zaterdag",
+      "day-sunday": "Zondag",
+      "day-sunday-closed": "Gesloten",
+      "contact-address-label": "Adres:",
+      "contact-address": "Emmasingel 43, 5611 AZ Eindhoven",
+      "contact-phone-label": "Telefoon / WhatsApp:",
+      "contact-phone": "+31 6 38071616",
+      "socials-title": "Volg ons",
+      "tiktok-link": "TikTok – Leobarbershop.nl",
+      "insta-link": "Instagram – Leobarbershop.nl",
+      "footer-text": "© 2025 LEO Barbershop – Alle rechten voorbehouden.",
+      "map-fallback-title": "📍 LEO Barbershop",
+      "map-fallback-address": "Emmasingel 43, 5611 AZ Eindhoven",
+      "map-fallback-btn": "Open in Google Maps"
+    },
+    en: {
+      "nav-home": "Home",
+      "nav-about": "About us",
+      "nav-services-prices": "Services & Prices",
+      "nav-gallery": "Gallery",
+      "nav-vip-offer": "VIP Offer",
+      "nav-booking": "Booking",
+      "nav-google-reviews": "Reviews",
+      "nav-contact": "Contact",
+      "nav-follow": "Follow us",
+      "hero-title": "LEO Barbershop",
+      "hero-text": "Modern and classic men's hairstyles in a professional and relaxed atmosphere.",
+      "hero-btn-whatsapp": "Online Booking",
+      "hero-btn-online": "Direct WhatsApp",
+      "about-title": "About us",
+      "about-text": "At LEO Barbershop we focus on detail, style and comfort. We combine classic barber techniques with modern trends to create your perfect look.",
+      "services-prices-title": "Services & Prices",
+      "svc1-title": "Normal hair cut",
+      "svc1-text": "Standard men's haircut.",
+      "svc2-title": "Normal hair cut with beard",
+      "svc2-text": "Standard haircut including beard care.",
+      "svc3-title": "Skin Fade",
+      "svc3-text": "Gradual fade to skin on sides and back.",
+      "svc4-title": "Skin Fade with beard",
+      "svc4-text": "Skin fade with beard trim.",
+      "svc5-title": "Long hair cut",
+      "svc5-text": "Cutting long hair.",
+      "svc6-title": "Beard model",
+      "svc6-text": "Beard shaping and styling.",
+      "svc7-title": "Beard line",
+      "svc7-text": "Beard line touch-up.",
+      "svc8-title": "Eyebrows with knife",
+      "svc8-text": "Eyebrow shaping with knife.",
+      "svc9-title": "Beard + nose + ear",
+      "svc9-text": "Beard, nose and ear cleaning.",
+      "svc10-title": "Face mask",
+      "svc10-text": "Nourishing face mask.",
+      "svc11-title": "Hair washing",
+      "svc11-text": "Professional hair washing.",
+      "gallery-title": "Our Gallery",
+      "gallery-text": "Take a look at some of our recent work and transformations.",
+      "vip-offer-title": "VIP Offer",
+      "vip-offer-text": "Special offer for our valued customers. <strong>Valid for limited time!</strong>",
+      "vip-offer-badge": "Limited Time",
+      "vip-offer-title-card": "VIP Premium Experience",
+      "vip-offer-text-card": "Complete luxury grooming experience",
+      "vip-offer-feature1": "Premium haircut & styling",
+      "vip-offer-feature2": "Beard trim & shaping",
+      "vip-offer-feature3": "Luxury face massage",
+      "vip-offer-feature4": "Nourishing face mask",
+      "vip-offer-feature5": "Refreshing drink during treatment",
+      "vip-offer-btn": "Get Offer",
+      "booking-title": "Booking - VIP Only",
+      "booking-text": "Currently we only accept appointments for the VIP Premium Experience Package. Fill out the form and we will contact you to confirm the appointment.",
+      "walk-in-title": "🚶‍♂️ Walk-in Welcome!",
+      "walk-in-text": "<strong>You can always come by without an appointment!</strong> Only for the VIP Premium Experience package are reservations required. For all other services you are welcome during our opening hours.",
+      "walk-in-strong": "You can always come by without an appointment!",
+      "name-label": "Full Name *",
+      "phone-label": "Phone Number *",
+      "service-label": "Desired Service *",
+      "service-option": "VIP Premium Experience - €50",
+      "date-label": "Desired Date *",
+      "time-label": "Desired Time *",
+      "message-label": "Comments (optional)",
+      "submit-btn": "📅 Confirm Appointment",
+      "success-title": "✅ Appointment Requested!",
+      "success-text1": "We have received your request and will contact you as soon as possible for confirmation.",
+      "success-text2": "You will now be redirected to WhatsApp...",
+      "whatsapp-text": "Or send a direct message via WhatsApp:",
+      "whatsapp-link": "💬 Direct WhatsApp Message",
+      "reviews-title": "Google Reviews",
+      "reviews-text": "See what our customers say about us on Google",
+      "rating-count": "based on 88 reviews",
+      "review-btn": "✍️ Leave a review on Google",
+      "all-reviews-btn": "📖 Read all reviews on Google",
+      "contact-title": "Contact",
+      "hours-title": "Opening Hours",
+      "day-monday": "Monday",
+      "day-tuesday": "Tuesday",
+      "day-wednesday": "Wednesday",
+      "day-thursday": "Thursday",
+      "day-friday": "Friday",
+      "day-saturday": "Saturday",
+      "day-sunday": "Sunday",
+      "day-sunday-closed": "Closed",
+      "contact-address-label": "Address:",
+      "contact-address": "Emmasingel 43, 5611 AZ Eindhoven",
+      "contact-phone-label": "Phone / WhatsApp:",
+      "contact-phone": "+31 6 38071616",
+      "socials-title": "Follow us",
+      "tiktok-link": "TikTok – Leobarbershop.nl",
+      "insta-link": "Instagram – Leobarbershop.nl",
+      "footer-text": "© 2025 LEO Barbershop – All rights reserved.",
+      "map-fallback-title": "📍 LEO Barbershop",
+      "map-fallback-address": "Emmasingel 43, 5611 AZ Eindhoven",
+      "map-fallback-btn": "Open in Google Maps"
+    },
+    ar: {
+      "nav-home": "الرئيسية",
+      "nav-about": "من نحن",
+      "nav-services-prices": "الخدمات والأسعار",
+      "nav-gallery": "معرض الصور",
+      "nav-vip-offer": "عرض VIP",
+      "nav-booking": "الحجز",
+      "nav-google-reviews": "التقييمات",
+      "nav-contact": "اتصل بنا",
+      "nav-follow": "تابعنا",
+      "hero-title": "صالون ليو للحلاقة",
+      "hero-text": "قصات شعر رجالية عصرية وتقليدية في أجواء احترافية ومريحة.",
+      "hero-btn-whatsapp": "حجز موعد أونلاين",
+      "hero-btn-online": "واتساب مباشر",
+      "about-title": "من نحن",
+      "about-text": "في صالون ليو للحلاقة، نركز على التفاصيل، الأناقة والراحة. ندمج تقنيات الحلاقة التقليدية مع الاتجاهات العصرية لخلق مظهرك المثالي.",
+      "services-prices-title": "الخدمات والأسعار",
+      "svc1-title": "قص شعر عادي",
+      "svc1-text": "قص شعر رجالي قياسي.",
+      "svc2-title": "قص شعر عادي مع لحية",
+      "svc2-text": "قص شعر قياسي يشمل العناية باللحية.",
+      "svc3-title": "سكين فيد",
+      "svc3-text": "تدرج تدريجي إلى الجلد على الجانبين والظهر.",
+      "svc4-title": "سكين فيد مع لحية",
+      "svc4-text": "سكين فيد مع تشذيب اللحية.",
+      "svc5-title": "قص شعر طويل",
+      "svc5-text": "قص الشعر الطويل.",
+      "svc6-title": "تشكيل اللحية",
+      "svc6-text": "تشكيل وتصفيف اللحية.",
+      "svc7-title": "خط اللحية",
+      "svc7-text": "تنظيم خط اللحية.",
+      "svc8-title": "تشذيب الحواجب بالسكين",
+      "svc8-text": "تشكيل الحواجب بالسكين.",
+      "svc9-title": "لحية + أنف + أذن",
+      "svc9-text": "تنظيف اللحية والأنف والأذن.",
+      "svc10-title": "قناع الوجه",
+      "svc10-text": "قناع وجه مغذي.",
+      "svc11-title": "غسيل الشعر",
+      "svc11-text": "غسيل شعر احترافي.",
+      "gallery-title": "معرض أعمالنا",
+      "gallery-text": "اطلع على بعض من أعمالنا الحديثة والتحولات.",
+      "vip-offer-title": "عرض VIP",
+      "vip-offer-text": "عرض خاص لعملائنا الكرام. <strong>صالحة لفترة محدودة!</strong>",
+      "vip-offer-badge": "وقت محدود",
+      "vip-offer-title-card": "تجربة VIP المميزة",
+      "vip-offer-text-card": "تجربة عناية فاخرة كاملة",
+      "vip-offer-feature1": "قص وتصفيف مميز",
+      "vip-offer-feature2": "تشذيب وتشكيل اللحية",
+      "vip-offer-feature3": "مساج وجه فاخر",
+      "vip-offer-feature4": "قناع وجه مغذي",
+      "vip-offer-feature5": "مشروب منعش أثناء الجلسة",
+      "vip-offer-btn": "احصل على العرض",
+      "booking-title": "الحجز - VIP فقط",
+      "booking-text": "حالياً نقبل الحجوزات لباقة VIP المميزة فقط. املأ النموذج وسنتصل بك لتأكيد الموعد.",
+      "walk-in-title": "🚶‍♂️ مرحباً بالحضور المباشر!",
+      "walk-in-text": "<strong>يمكنك الحضور دائماً بدون حجز مسبق!</strong> فقط باقة VIP المميزة تتطلب حجز مسبق. لجميع الخدمات الأخرى، نرحب بكم خلال أوقات العمل.",
+      "walk-in-strong": "يمكنك الحضور دائماً بدون حجز مسبق!",
+      "name-label": "الاسم الكامل *",
+      "phone-label": "رقم الهاتف *",
+      "service-label": "الخدمة المطلوبة *",
+      "service-option": "تجربة VIP المميزة - €50",
+      "date-label": "التاريخ المطلوب *",
+      "time-label": "الوقت المطلوب *",
+      "message-label": "ملاحظات (اختياري)",
+      "submit-btn": "📅 تأكيد الحجز",
+      "success-title": "✅ تم طلب الحجز!",
+      "success-text1": "لقد استلمنا طلبك وسنتصل بك في أقرب وقت للتأكيد.",
+      "success-text2": "سيتم تحويلك إلى واتساب الآن...",
+      "whatsapp-text": "أو أرسل رسالة مباشرة عبر واتساب:",
+      "whatsapp-link": "💬 رسالة واتساب مباشرة",
+      "reviews-title": "تقييمات جوجل",
+      "reviews-text": "شاهد ما يقوله عملاؤنا عنا على جوجل",
+      "rating-count": "بناءً على 88 تقييم",
+      "review-btn": "✍️ اترك تقييم على جوجل",
+      "all-reviews-btn": "📖 اقرأ جميع التقييمات على جوجل",
+      "contact-title": "اتصل بنا",
+      "hours-title": "أوقات العمل",
+      "day-monday": "الإثنين",
+      "day-tuesday": "الثلاثاء",
+      "day-wednesday": "الأربعاء",
+      "day-thursday": "الخميس",
+      "day-friday": "الجمعة",
+      "day-saturday": "السبت",
+      "day-sunday": "الأحد",
+      "day-sunday-closed": "مغلق",
+      "contact-address-label": "العنوان:",
+      "contact-address": "Emmasingel 43, 5611 AZ Eindhoven",
+      "contact-phone-label": "هاتف / واتساب:",
+      "contact-phone": "+31 6 38071616",
+      "socials-title": "تابعنا",
+      "tiktok-link": "تيك توك – Leobarbershop.nl",
+      "insta-link": "إنستغرام – Leobarbershop.nl",
+      "footer-text": "© 2025 صالون ليو للحلاقة – جميع الحقوق محفوظة.",
+      "map-fallback-title": "📍 صالون ليو للحلاقة",
+      "map-fallback-address": "Emmasingel 43, 5611 AZ Eindhoven",
+      "map-fallback-btn": "فتح في خرائط جوجل"
+    }
+  };
+
+  // العناصر الأساسية
+  const nav = document.getElementById('mainNav');
+  const scrollTopBtn = document.querySelector('.scroll-top');
+  const bookingForm = document.getElementById('bookingForm');
+  const bookingSuccess = document.getElementById('bookingSuccess');
+  const currentStatus = document.getElementById('currentStatus');
+  const statusText = document.getElementById('statusText');
+  const mapFallback = document.querySelector('.map-fallback');
+
+  // عناصر المعرض
+  const galleryScroll = document.getElementById('galleryScroll');
+  const galleryItems = document.querySelectorAll('.gallery-item');
+  const galleryIndicators = document.getElementById('galleryIndicators');
+  let currentIndex = 0;
+  let autoScrollInterval;
+
+  // وظائف التنقل - إصلاحات للآيفون
+  function toggleNav() {
+    console.log('Toggle nav called');
+    nav.classList.toggle('open');
+    
+    // منع التمرير عند فتح القائمة
+    if (nav.classList.contains('open')) {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+  }
+
+  function closeMenuOnMobile() {
+    if (window.innerWidth <= 900) {
+      nav.classList.remove('open');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+  }
+
+  // وظائف الترجمة
+  function setLanguage(lang) {
+    const t = translations[lang];
+    if (!t) return;
+
+    Object.keys(t).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        if (id === "walk-in-text" || id === "vip-offer-text") {
+          el.innerHTML = t[id];
+        } else {
+          el.textContent = t[id];
+        }
+      }
+    });
+
+    document.querySelectorAll('.lang-switch button').forEach(btn => {
+      btn.classList.toggle('active-lang', btn.dataset.lang === lang);
+    });
+
+    localStorage.setItem('preferredLanguage', lang);
+    
+    updateFormPlaceholders(lang);
+    updateStatusText(lang);
+  }
+
+  function updateFormPlaceholders(lang) {
+    const nameInput = document.getElementById('name');
+    const messageTextarea = document.getElementById('message');
+    
+    if (lang === 'nl') {
+      nameInput.placeholder = 'Uw naam';
+      messageTextarea.placeholder = 'Speciale wensen of opmerkingen...';
+    } else if (lang === 'en') {
+      nameInput.placeholder = 'Your name';
+      messageTextarea.placeholder = 'Special requests or comments...';
+    } else {
+      nameInput.placeholder = 'اسمك';
+      messageTextarea.placeholder = 'طلبات خاصة أو ملاحظات...';
+    }
+  }
+
+  function updateStatusText(lang) {
+    // سيتم تحديث نص الحالة في وظيفة updateBusinessStatus
+    updateBusinessStatus();
+  }
+
+  // وظائف ساعات العمل
+  function updateBusinessStatus() {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    const currentDay = now.getDay();
+    
+    const openingHour = 10;
+    const closingHour = 19;
+    
+    const savedLang = localStorage.getItem('preferredLanguage') || 'nl';
+    const isEnglish = savedLang === 'en';
+    const isArabic = savedLang === 'ar';
+    
+    // الأحد مغلق
+    if (currentDay === 0) {
+      currentStatus.className = 'current-status status-closed';
+      if (isArabic) {
+        statusText.textContent = 'مغلق اليوم (الأحد)';
+      } else if (isEnglish) {
+        statusText.textContent = 'Closed today (Sunday)';
+      } else {
+        statusText.textContent = 'Vandaag gesloten (Zondag)';
+      }
+      return;
+    }
+    
+    // إذا كان الوقت بين 10:00 و 19:00
+    if (currentHour >= openingHour && currentHour < closingHour) {
+      const hoursUntilClose = closingHour - currentHour - 1;
+      const minutesUntilClose = 60 - currentMinute;
+      
+      currentStatus.className = 'current-status status-open';
+      
+      if (isArabic) {
+        if (hoursUntilClose > 0) {
+          statusText.textContent = `مفتوح الآن - يغلق بعد ${hoursUntilClose} ساعة و ${minutesUntilClose} دقيقة`;
+        } else {
+          statusText.textContent = `مفتوح الآن - يغلق بعد ${minutesUntilClose} دقيقة`;
+        }
+      } else if (isEnglish) {
+        if (hoursUntilClose > 0) {
+          statusText.textContent = `Now open - Closes in ${hoursUntilClose} hours and ${minutesUntilClose} minutes`;
+        } else {
+          statusText.textContent = `Now open - Closes in ${minutesUntilClose} minutes`;
+        }
+      } else {
+        if (hoursUntilClose > 0) {
+          statusText.textContent = `Nu open - Sluit over ${hoursUntilClose} uur en ${minutesUntilClose} minuten`;
+        } else {
+          statusText.textContent = `Nu open - Sluit over ${minutesUntilClose} minuten`;
+        }
+      }
+    } 
+    // إذا كان قبل الساعة 10:00
+    else if (currentHour < openingHour) {
+      const hoursUntilOpen = openingHour - currentHour - 1;
+      const minutesUntilOpen = 60 - currentMinute;
+      
+      currentStatus.className = 'current-status status-closed';
+      
+      if (isArabic) {
+        if (hoursUntilOpen > 0) {
+          statusText.textContent = `مغلق - يفتح بعد ${hoursUntilOpen} ساعة و ${minutesUntilOpen} دقيقة`;
+        } else {
+          statusText.textContent = `مغلق - يفتح بعد ${minutesUntilOpen} دقيقة`;
+        }
+      } else if (isEnglish) {
+        if (hoursUntilOpen > 0) {
+          statusText.textContent = `Closed - Opens in ${hoursUntilOpen} hours and ${minutesUntilOpen} minutes`;
+        } else {
+          statusText.textContent = `Closed - Opens in ${minutesUntilOpen} minutes`;
+        }
+      } else {
+        if (hoursUntilOpen > 0) {
+          statusText.textContent = `Gesloten - Opent over ${hoursUntilOpen} uur en ${minutesUntilOpen} minuten`;
+        } else {
+          statusText.textContent = `Gesloten - Opent over ${minutesUntilOpen} minuten`;
+        }
+      }
+    }
+    // إذا كان بعد الساعة 19:00
+    else {
+      const nextOpeningHour = openingHour + 24; // نضيف 24 ساعة للانتقال لليوم التالي
+      const hoursUntilOpen = nextOpeningHour - currentHour - 1;
+      const minutesUntilOpen = 60 - currentMinute;
+      
+      currentStatus.className = 'current-status status-closed';
+      
+      if (isArabic) {
+        if (hoursUntilOpen > 0) {
+          statusText.textContent = `مغلق - يفتح غداً بعد ${hoursUntilOpen} ساعة و ${minutesUntilOpen} دقيقة`;
+        } else {
+          statusText.textContent = `مغلق - يفتح غداً بعد ${minutesUntilOpen} دقيقة`;
+        }
+      } else if (isEnglish) {
+        if (hoursUntilOpen > 0) {
+          statusText.textContent = `Closed - Opens tomorrow in ${hoursUntilOpen} hours and ${minutesUntilOpen} minutes`;
+        } else {
+          statusText.textContent = `Closed - Opens tomorrow in ${minutesUntilOpen} minutes`;
+        }
+      } else {
+        if (hoursUntilOpen > 0) {
+          statusText.textContent = `Gesloten - Morgen open over ${hoursUntilOpen} uur en ${minutesUntilOpen} minuten`;
+        } else {
+          statusText.textContent = `Gesloten - Morgen open over ${minutesUntilOpen} minuten`;
+        }
+      }
+    }
+  }
+
+  // وظائف الحجز - VIP فقط
+  bookingForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const savedLang = localStorage.getItem('preferredLanguage') || 'nl';
+    const isEnglish = savedLang === 'en';
+    const isArabic = savedLang === 'ar';
+    
+    const formData = new FormData(bookingForm);
+    const bookingDetails = {
+      name: formData.get('name'),
+      phone: formData.get('phone'),
+      service: formData.get('service'),
+      date: formData.get('date'),
+      time: formData.get('time'),
+      message: formData.get('message')
+    };
+    
+    let whatsappMessage;
+    if (isArabic) {
+      whatsappMessage = `مرحباً! أود حجز موعد VIP المميز:\n\n` +
+        `*الاسم:* ${bookingDetails.name}\n` +
+        `*الهاتف:* ${bookingDetails.phone}\n` +
+        `*الخدمة:* ${bookingDetails.service}\n` +
+        `*التاريخ:* ${bookingDetails.date}\n` +
+        `*الوقت:* ${bookingDetails.time}\n` +
+        `*ملاحظات:* ${bookingDetails.message || 'لا يوجد'}`;
+    } else if (isEnglish) {
+      whatsappMessage = `Hello! I would like to make a VIP Premium Experience appointment:\n\n` +
+        `*Name:* ${bookingDetails.name}\n` +
+        `*Phone:* ${bookingDetails.phone}\n` +
+        `*Service:* ${bookingDetails.service}\n` +
+        `*Date:* ${bookingDetails.date}\n` +
+        `*Time:* ${bookingDetails.time}\n` +
+        `*Comments:* ${bookingDetails.message || 'None'}`;
+    } else {
+      whatsappMessage = `Hallo! Ik wil graag een VIP Premium Experience afspraak maken:\n\n` +
+        `*Naam:* ${bookingDetails.name}\n` +
+        `*Telefoon:* ${bookingDetails.phone}\n` +
+        `*Dienst:* ${bookingDetails.service}\n` +
+        `*Datum:* ${bookingDetails.date}\n` +
+        `*Tijd:* ${bookingDetails.time}\n` +
+        `*Opmerkingen:* ${bookingDetails.message || 'Geen'}`;
+    }
+    
+    const encodedMessage = encodeURIComponent(whatsappMessage);
+    const whatsappUrl = `https://wa.me/31638071616?text=${encodedMessage}`;
+    
+    bookingForm.style.display = 'none';
+    bookingSuccess.style.display = 'block';
+    
+    setTimeout(() => {
+      window.open(whatsappUrl, '_blank');
+    }, 3000);
+  });
+
+  // وظائف المعرض
+  function initGallery() {
+    createIndicators();
+    updateIndicators();
+    startAutoScroll();
+    
+    // إضافة event listeners للسحب
+    let isDragging = false;
+    let startX;
+    let scrollLeft;
+
+    galleryScroll.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startX = e.pageX - galleryScroll.offsetLeft;
+      scrollLeft = galleryScroll.scrollLeft;
+      galleryScroll.style.cursor = 'grabbing';
+      stopAutoScroll();
+    });
+
+    galleryScroll.addEventListener('mouseleave', () => {
+      isDragging = false;
+      galleryScroll.style.cursor = 'grab';
+      startAutoScroll();
+    });
+
+    galleryScroll.addEventListener('mouseup', () => {
+      isDragging = false;
+      galleryScroll.style.cursor = 'grab';
+      startAutoScroll();
+    });
+
+    galleryScroll.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - galleryScroll.offsetLeft;
+      const walk = (x - startX) * 2;
+      galleryScroll.scrollLeft = scrollLeft - walk;
+    });
+
+    // للسحب على اللمس
+    galleryScroll.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].pageX - galleryScroll.offsetLeft;
+      scrollLeft = galleryScroll.scrollLeft;
+      stopAutoScroll();
+    });
+
+    galleryScroll.addEventListener('touchmove', (e) => {
+      const x = e.touches[0].pageX - galleryScroll.offsetLeft;
+      const walk = (x - startX) * 2;
+      galleryScroll.scrollLeft = scrollLeft - walk;
+    });
+
+    galleryScroll.addEventListener('touchend', () => {
+      startAutoScroll();
+    });
+
+    // تحديث المؤشرات عند التمرير
+    galleryScroll.addEventListener('scroll', updateIndicators);
+  }
+
+  function createIndicators() {
+    galleryIndicators.innerHTML = '';
+    for (let i = 0; i < galleryItems.length; i++) {
+      const indicator = document.createElement('div');
+      indicator.className = 'gallery-indicator';
+      indicator.addEventListener('click', () => scrollToItem(i));
+      galleryIndicators.appendChild(indicator);
+    }
+  }
+
+  function updateIndicators() {
+    const scrollLeft = galleryScroll.scrollLeft;
+    const itemWidth = galleryItems[0].offsetWidth + 20;
+    const newIndex = Math.round(scrollLeft / itemWidth);
+    
+    if (newIndex !== currentIndex) {
+      currentIndex = newIndex;
+      const indicators = galleryIndicators.children;
+      for (let i = 0; i < indicators.length; i++) {
+        indicators[i].classList.toggle('active', i === currentIndex);
+      }
+    }
+  }
+
+  function scrollGallery(direction) {
+    const itemWidth = galleryItems[0].offsetWidth + 20;
+    const maxScroll = galleryScroll.scrollWidth - galleryScroll.clientWidth;
+    
+    let newScrollPosition = galleryScroll.scrollLeft + (direction * itemWidth * 2);
+    
+    if (newScrollPosition < 0) newScrollPosition = 0;
+    if (newScrollPosition > maxScroll) newScrollPosition = maxScroll;
+    
+    galleryScroll.scrollTo({
+      left: newScrollPosition,
+      behavior: 'smooth'
+    });
+    
+    stopAutoScroll();
+    startAutoScroll();
+  }
+
+  function scrollToItem(index) {
+    const itemWidth = galleryItems[0].offsetWidth + 20;
+    galleryScroll.scrollTo({
+      left: index * itemWidth,
+      behavior: 'smooth'
+    });
+    
+    stopAutoScroll();
+    startAutoScroll();
+  }
+
+  function startAutoScroll() {
+    clearInterval(autoScrollInterval);
+    autoScrollInterval = setInterval(() => {
+      if (currentIndex >= galleryItems.length - 1) {
+        scrollToItem(0);
+      } else {
+        scrollGallery(1);
+      }
+    }, 4000);
+  }
+
+  function stopAutoScroll() {
+    clearInterval(autoScrollInterval);
+  }
+
+  // وظائف التمرير
+  window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset;
+
+    if (currentScroll > 50) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+
+    if (currentScroll > 300) {
+      scrollTopBtn.classList.add('visible');
+    } else {
+      scrollTopBtn.classList.remove('visible');
+    }
+
+    // Reveal sections on scroll
+    const sections = document.querySelectorAll('section');
+    sections.forEach(section => {
+      const sectionTop = section.getBoundingClientRect().top;
+      const windowHeight = window.innerHeight;
+      
+      if (sectionTop < windowHeight * 0.85) {
+        section.classList.add('visible');
+      }
+    });
+  });
+
+  // التمرير السلس للروابط
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (!target) return;
+
+      e.preventDefault();
+      target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+      
+      // إغلاق القائمة على الهواتف
+      closeMenuOnMobile();
+    });
+  });
+
+  // التحقق من عمل الخريطة
+  function checkMapLoad() {
+    const mapIframe = document.querySelector('.map-container iframe');
+    setTimeout(() => {
+      // إذا لم تحمل الخريطة بعد 3 ثوانٍ، عرض البديل
+      if (mapIframe && (!mapIframe.contentWindow || mapIframe.contentWindow.length === 0)) {
+        mapFallback.classList.remove('hidden');
+      }
+    }, 3000);
+  }
+
+  // التهيئة عند تحميل الصفحة
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedLang = localStorage.getItem('preferredLanguage') || 'nl';
+    setLanguage(savedLang);
+    
+    // تعيين الحد الأدنى للتاريخ إلى اليوم
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    
+    // تهيئة حالة العمل
+    updateBusinessStatus();
+    
+    // تحديث حالة العمل كل دقيقة
+    setInterval(updateBusinessStatus, 60000);
+    
+    // تهيئة المعرض
+    initGallery();
+    
+    // التحقق من الخريطة
+    checkMapLoad();
+    
+    // إضافة event listener لإغلاق القائمة عند النقر خارجها
+    document.addEventListener('click', (e) => {
+      if (nav.classList.contains('open') && 
+          !e.target.closest('.nav-right') && 
+          !e.target.closest('.hamburger')) {
+        closeMenuOnMobile();
+      }
+    });
+
+    // إضافة event listener لمنع التمرير على الآيفون
+    document.addEventListener('touchmove', (e) => {
+      if (nav.classList.contains('open')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // Reveal sections on load
+    const sections = document.querySelectorAll('section');
+    sections.forEach(section => {
+      const sectionTop = section.getBoundingClientRect().top;
+      const windowHeight = window.innerHeight;
+      
+      if (sectionTop < windowHeight * 0.85) {
+        section.classList.add('visible');
+      }
+    });
+  });
+
+  // إغلاق القائمة عند تكبير الشاشة
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 900 && nav.classList.contains('open')) {
+      nav.classList.remove('open');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+  });
+  </script>
+</body>
+</html>
